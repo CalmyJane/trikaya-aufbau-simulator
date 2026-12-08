@@ -7,6 +7,7 @@ export const ITEMS = {
   fs_beams: { name: { de: 'Kanthölzer (Firespace)', en: 'Timber beams (Firespace)' }, icon: '🪵', heavy: true, mesh: timberStack },
   fs_screws: { name: { de: 'Kiste Holzschrauben & Winkel', en: 'Box of wood screws & brackets' }, icon: '🔩', mesh: () => crate('#c0602a') },
   sauna_boards: { name: { de: 'Saunabretter (Krygo)', en: 'Sauna boards (Krygo)' }, icon: '🪵', mesh: timberStack },
+  burger_hose: { name: { de: 'Trinkwasserschlauch (blau)', en: 'Drinking-water hose (blue)' }, icon: '💧', mesh: () => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 6, 14), mat('#3aa0e0')); m.rotation.x = Math.PI / 2; m.position.y = 0.08; return m; } },
   sauna_stove: { name: { de: 'Saunaofen', en: 'Sauna stove' }, icon: '🔥', mesh: () => cyl(0.25, 0.25, 0.6, mat('#2a2a2a', { metalness: 0.6 }), 10, 0, 0.3, 0) },
   steel_wire: { name: { de: 'Stahlseil-Rollen', en: 'Steel wire coils' }, icon: '🪢', mesh: wireCoils },
   shackles: { name: { de: 'Schäkel & Spanngurte', en: 'Shackles & ratchet straps' }, icon: '⛓️', mesh: shackleBox },

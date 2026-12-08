@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mat, box, cyl, strut, signPost, beerBench, bwFabric } from './Props.js';
+import { mat, box, cyl, strut, signPost, beerBench, bwFabric, textPlane } from './Props.js';
 
 // ------------------------------------------------------------------ Künstlergasse
 /**
@@ -290,4 +290,105 @@ export function buildBarTent() {
   const colliders = [{ type: 'box', x: 0, z: -1.6, hw: 3.6, hd: 0.45 }, { type: 'box', x: 0, z: -4.3, hw: 3.3, hd: 0.45 }];
   for (let a = Math.PI; a <= 2 * Math.PI + 0.01; a += Math.PI / 8) colliders.push({ type: 'circle', x: Math.cos(a) * R, z: Math.sin(a) * R, r: 0.5 });
   return { object: g, colliders };
+}
+
+// ------------------------------------------------------------------ Robin's burger wagon
+/**
+ * Robin's burger wagon. It stands on its pitch from day one – under a blue tarp, which is why he can't find it.
+ * setBuild(n): 0 = under the tarp, 1 = uncovered & jacked up (hatch closed), 2 = hatch open + counter, 3 = sign, giant burger, menu board.
+ * setWater(on): drinking-water hose from the standpipe next to it.
+ */
+export function buildBurgerWagon() {
+  const g = new THREE.Group();
+  const parts = [];
+  const add = (o, min = 0, max = 9) => { parts.push([o, min, max]); g.add(o); return o; };
+  const red = mat('#b8302a'), cream = mat('#f1e6c8'), dark = mat('#1c1c20'), steel = mat('#9aa0a6', { metalness: 0.6, roughness: 0.4 }), wood = mat('#c9a27a');
+  const L = 4.2, H = 2.0, D = 2.1, Y0 = 0.55;
+
+  // 0: the mystery lump under the tarp
+  const tarp = new THREE.Group();
+  const blue = mat('#1f5fbf', { roughness: 0.75 });
+  tarp.add(box(L + 0.3, H + 0.3, D + 0.3, blue, 0, Y0 + H / 2 - 0.05, 0));
+  tarp.add(box(L + 0.55, 0.55, D + 0.55, mat('#1a4fa3', { roughness: 0.8 }), 0, 0.3, 0));
+  for (const x of [-1.3, 0.2, 1.5]) tarp.add(box(0.05, H + 0.34, D + 0.36, mat('#e8e4d8'), x, Y0 + H / 2 - 0.04, 0));
+  tarp.add(box(1.5, 0.08, 0.1, steel, -L / 2 - 0.75, 0.5, 0)); // only the drawbar sticks out
+  add(tarp, 0, 0);
+
+  // 1+: the wagon itself
+  const w = new THREE.Group();
+  w.add(box(L, H * 0.45, D, red, 0, Y0 + H * 0.225, 0));
+  w.add(box(L, H * 0.55, D, cream, 0, Y0 + H * 0.725, 0));
+  w.add(box(L + 0.2, 0.08, D + 0.2, red, 0, Y0 + H + 0.04, 0));
+  w.add(box(L - 0.4, 0.12, D - 0.3, dark, 0, Y0 - 0.06, 0));
+  for (const s of [-1, 1]) {
+    const wh = cyl(0.36, 0.36, 0.2, dark, 12, 0.3, 0.36, s * (D / 2 + 0.02));
+    wh.rotation.x = Math.PI / 2;
+    w.add(wh);
+    const hub = cyl(0.14, 0.14, 0.22, steel, 8, 0.3, 0.36, s * (D / 2 + 0.03));
+    hub.rotation.x = Math.PI / 2;
+    w.add(hub);
+  }
+  w.add(box(1.5, 0.08, 0.1, steel, -L / 2 - 0.75, 0.5, 0));
+  w.add(cyl(0.04, 0.04, 0.5, steel, 6, -L / 2 - 1.3, 0.25, 0));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) w.add(cyl(0.04, 0.04, Y0, steel, 6, sx * (L / 2 - 0.2), Y0 / 2, sz * (D / 2 - 0.15))); // corner jacks
+  w.add(box(0.7, 1.5, 0.04, red, L / 2 - 0.6, Y0 + 0.8, -D / 2 - 0.02)); // door at the back
+  add(w, 1);
+  add(box(2.9, 0.95, 0.06, red, 0.2, Y0 + 1.28, D / 2 + 0.03), 1, 1); // hatch, still closed
+
+  // 2+: hatch up, counter out
+  const open = new THREE.Group();
+  open.add(box(2.9, 0.95, 0.04, dark, 0.2, Y0 + 1.28, D / 2 + 0.005));
+  const flap = box(2.9, 0.06, 1.0, red, 0.2, Y0 + 1.86, D / 2 + 0.48);
+  flap.rotation.x = -0.18;
+  open.add(flap);
+  for (let k = 0; k < 7; k++) open.add(box(0.415, 0.2, 0.03, k % 2 ? red : cream, -1.05 + k * 0.415, Y0 + 1.68, D / 2 + 0.98)); // valance
+  open.add(box(2.9, 0.06, 0.45, wood, 0.2, Y0 + 0.8, D / 2 + 0.2));
+  for (const x of [-1.2, 1.6]) open.add(strut(new THREE.Vector3(x, Y0 + 0.85, D / 2 + 0.4), new THREE.Vector3(x, Y0 + 1.8, D / 2 + 0.9), 0.02, steel));
+  open.add(box(0.5, 0.12, 0.3, steel, -0.6, Y0 + 0.9, D / 2 + 0.2)); // napkins & sauces
+  open.add(cyl(0.05, 0.04, 0.2, mat('#c0392b'), 8, 0.9, Y0 + 0.93, D / 2 + 0.2));
+  open.add(cyl(0.05, 0.04, 0.2, mat('#f1c40f'), 8, 1.1, Y0 + 0.93, D / 2 + 0.2));
+  add(open, 2);
+
+  // 3: sign, giant burger on the roof, menu board, chimney
+  const deco = new THREE.Group();
+  const sign = textPlane('ROBINS BURGER', 3.4, 0.7, { bg: '#f1c40f', fg: '#7a1a12', font: 'bold 150px sans-serif', w: 1024, h: 210, border: '#7a1a12' });
+  sign.position.set(0.5, Y0 + H + 0.45, D / 2 - 0.05);
+  deco.add(sign);
+  const bx = -1.45, by = Y0 + H + 0.08;
+  deco.add(cyl(0.46, 0.42, 0.18, mat('#d9a04a'), 14, bx, by + 0.09, 0));
+  deco.add(cyl(0.5, 0.5, 0.05, mat('#6ab04c'), 14, bx, by + 0.2, 0));
+  deco.add(cyl(0.47, 0.47, 0.13, mat('#5a3220'), 14, bx, by + 0.29, 0));
+  const cheese = box(0.82, 0.04, 0.82, mat('#f1c40f'), bx, by + 0.375, 0);
+  cheese.rotation.y = 0.6;
+  deco.add(cheese);
+  const bun = new THREE.Mesh(new THREE.SphereGeometry(0.47, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('#d9a04a'));
+  bun.scale.y = 0.7;
+  bun.position.set(bx, by + 0.4, 0);
+  deco.add(bun);
+  deco.add(cyl(0.09, 0.09, 0.7, steel, 8, 1.6, Y0 + H + 0.4, -0.5));
+  const menu = signPost('BURGER\nVEGGIE · VEGAN', { width: 1.3, height: 0.9, bg: '#22302a', fg: '#f4f0e6' });
+  menu.position.set(2.9, 0, 2.3);
+  menu.rotation.y = -0.5;
+  deco.add(menu);
+  add(deco, 3);
+
+  // the standpipe Andi set up next to the pitch on day one (nobody ever asked for it)
+  const SX = 3.2, SZ = -1.9, pipe = mat('#2a6ab0');
+  g.add(cyl(0.05, 0.05, 1.0, pipe, 8, SX, 0.5, SZ));
+  g.add(box(0.3, 0.07, 0.07, pipe, SX, 0.95, SZ));
+  g.add(cyl(0.07, 0.07, 0.06, mat('#c0392b'), 8, SX, 1.03, SZ));
+  const hose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+    new THREE.Vector3(SX - 0.12, 0.92, SZ), new THREE.Vector3(SX - 0.25, 0.08, SZ + 0.15), new THREE.Vector3(2.6, 0.05, SZ + 0.55),
+    new THREE.Vector3(2.0, 0.05, -1.5), new THREE.Vector3(1.75, 0.75, -D / 2 - 0.02)]), 20, 0.035, 6), mat('#3aa0e0'));
+  g.add(hose);
+
+  const api = {
+    n: 0,
+    setBuild(n) { api.n = n; for (const [o, min, max] of parts) o.visible = n >= min && n <= max; },
+    setWater(on) { hose.visible = !!on; },
+  };
+  api.setBuild(0);
+  api.setWater(false);
+  g.userData.spots = { burger_robin: [-1.6, 3.2], burger_w1: [-3.3, 1.0], burger_w2: [0.3, 2.4], burger_w3: [3.0, 0.7], burger_water: [4.3, -1.7] };
+  return { object: g, colliders: [{ type: 'box', x: 0, z: 0, hw: L / 2 + 0.15, hd: D / 2 + 0.15 }, { type: 'circle', x: SX, z: SZ, r: 0.2 }], api };
 }

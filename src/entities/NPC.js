@@ -944,12 +944,13 @@ const BEHAVIORS = {
     // don't settle right next to the player unless you're one of the two who stopped
     if (n.target && n.toPlayer < 6 && Math.hypot(n.target.x - player.position.x, n.target.z - player.position.z) < 3.5) n.target = null;
     if (!n.target) n.target = n.pickWanderTarget();
-    const r = n.walkTo(n.target, dt);
+    const fr = n.def.frantic; // Robin looking for his wagon: runs, barely stops, changes his mind all the time
+    const r = fr ? n.walkTo(n.target, dt, 5, 'run') : n.walkTo(n.target, dt);
     if (r) {
-      n.target = null; n.workAnim = Math.random() < 0.5; n.wait = 2 + Math.random() * 5;
-      n.maybeEmote(game);
+      n.target = null; n.workAnim = !fr && Math.random() < 0.5; n.wait = fr ? 0.3 + Math.random() * 1.2 : 2 + Math.random() * 5;
+      if (!fr) n.maybeEmote(game);
       // roamers move on to another part of the camp / festival now and then
-      if (n.def.roam && Math.random() < 0.3) { const h = n.resolveSpot(n.def.roam); if (h) n.home = h; }
+      if (n.def.roam && Math.random() < (fr ? 0.6 : 0.3)) { const h = n.resolveSpot(n.def.roam); if (h) n.home = h; }
     }
   },
 
@@ -1361,14 +1362,15 @@ export class NPCManager {
   refreshAppear(qs) {
     for (const n of this.map.values()) {
       const h = n.def.homeAfter;
-      const hDone = h && [].concat(h.quest).every((q) => qs.isDone(q));
+      const hDone = h && [].concat(h.quest || []).every((q) => qs.isDone(q)) && (!h.day || (qs.state.day || 1) >= h.day); // h.day: from that build day on
       if (h && hDone && !n.movedHome) {
         n.movedHome = true;
         const sp = this.world.spots[h.spot];
-        if (sp) { n.home = new THREE.Vector3(sp.x + (h.offset?.[0] || 0), 0, sp.z + (h.offset?.[1] || 0)); n.def = { ...n.def, radius: h.radius }; n.target = null; }
+        if (sp) { n.home = new THREE.Vector3(sp.x + (h.offset?.[0] || 0), 0, sp.z + (h.offset?.[1] || 0)); if (h.set) n.defBefore = n.def; n.def = { ...n.def, radius: h.radius, ...(h.set || {}) }; n.target = null; }
       } else if (h && !hDone && n.movedHome) {
         n.movedHome = false; // new game
-        const sp = this.world.spots[n.def.home];
+        if (n.defBefore) { n.def = n.defBefore; n.defBefore = null; n.target = null; }
+        const sp = n.resolveSpot(n.def.home);
         if (sp) n.home = new THREE.Vector3(sp.x + (n.def.offset?.[0] || 0), 0, sp.z + (n.def.offset?.[1] || 0));
       }
       const a = n.def.appearAfter;

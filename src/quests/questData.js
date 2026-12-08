@@ -729,6 +729,61 @@ export const QUESTS = [
     reward: { karma: 20 },
   },
 
+  // ------------------------------------------------------------------ RB1 — Robin finally finds his burger wagon (day 4)
+  {
+    id: 'rb1_burger',
+    title: { de: 'Robins Burgerbude', en: 'Robin\'s Burger Wagon' },
+    giver: 'robin',
+    day: 4,
+    requires: ['q0_leo'],
+    summary: { de: 'Robin hat seinen Burgerwagen gefunden. Er stand drei Tage unter einer blauen Plane. Jetzt muss er aufgebaut werden und braucht einen Wasseranschluss.', en: 'Robin has found his burger wagon. It sat under a blue tarp for three days. Now it needs setting up and a water connection.' },
+    offer: [
+      { who: 'robin', text: { de: 'DA IST ER! Mein Wagen! Er stand die ganze Zeit HIER. Unter der blauen Plane. Ich bin drei Tage dran vorbeigerannt. Ungefähr vierzig Mal.', en: 'THERE IT IS! My wagon! It was standing HERE the whole time. Under the blue tarp. I ran past it for three days. About forty times.' } },
+      { who: 'robin', text: { de: 'Wer deckt bitte einen Burgerwagen ab und sagt keinem was?! …Egal. Morgen kommen die Gäste, und die haben Hunger. Plane runter, Stützen raus, Klappe hoch. Hilfst du mir?', en: 'Who covers up a burger wagon and tells nobody?! …Whatever. The guests arrive tomorrow and they\'ll be hungry. Tarp off, jacks out, hatch up. Will you help me?' } },
+      { who: 'robin', text: { de: 'Du siehst aus, als könntest du eine Kurbel von einem Kochlöffel unterscheiden. Knapp. Das ist hier schon überdurchschnittlich.', en: 'You look like you can tell a crank from a wooden spoon. Just about. Around here that\'s above average.' } },
+    ],
+    accept: { de: 'Burger für alle!', en: 'Burgers for everyone!' },
+    decline: { de: 'Gleich, Robin.', en: 'In a bit, Robin.' },
+    steps: [
+      {
+        type: 'work', text: { de: 'Bau mit Robin den Burgerwagen auf (Plane, Stützen, Klappe)', en: 'Set up the burger wagon with Robin (tarp, jacks, hatch)' },
+        targets: ['burger_w1', 'burger_w2', 'burger_w3'], workTime: 3, progress: 'burger',
+        label: { de: 'Wagen aufbauen', en: 'Set up the wagon' },
+        minigame: 'mash', minigameTitle: { de: 'Kurbeln! Robin feuert dich an. Also, er stichelt.', en: 'Crank it! Robin is cheering you on. Well, teasing you.' }, minigameOpts: { need: 10, time: 4.5 },
+        minigameFail: { de: 'Zu lasch. Robin: „Soll ich dir zeigen, wo bei der Kurbel vorne ist?“', en: 'Too weak. Robin: "Want me to show you which end of the crank is the front?"' },
+        doneDialog: [
+          { who: 'robin', text: { de: 'Steht! Und nichts ist umgefallen. Ich bin fast enttäuscht, ich hatte schon einen Spruch parat.', en: 'It stands! And nothing fell over. I\'m almost disappointed, I had a line ready.' } },
+          { who: 'robin', text: { de: 'Jetzt fehlt nur noch Wasser. Ohne Wasseranschluss darf ich nicht mal eine Gurke schneiden. Frag Andi vom Wasser, der hat Schläuche.', en: 'Now all that\'s missing is water. Without a water connection I\'m not even allowed to slice a pickle. Ask Andi from the water team, he has hoses.' } },
+        ],
+      },
+      {
+        type: 'talk', npc: 'andi', text: { de: 'Frag Andi nach einem Wasseranschluss', en: 'Ask Andi about a water connection' },
+        dialog: [
+          { who: 'andi', text: { de: 'Wasser für den Burgerwagen? Das Standrohr steht seit Tag eins direkt daneben. Hat sich nur nie einer gemeldet.', en: 'Water for the burger wagon? The standpipe has been right next to it since day one. Nobody ever turned up.' } },
+          { who: 'you', text: { de: 'Robin hat den Wagen erst heute gefunden.', en: 'Robin only found the wagon today.' } },
+          { who: 'andi', text: { de: '…Der stand direkt daneben. Na gut. Der Schlauch liegt hinter der Küche beim Wassertank. Der blaue Trinkwasserschlauch! Nicht der Gartenschlauch, sonst schmecken die Burger nach Planschbecken.', en: '…It was right next to it. Fine. The hose is behind the kitchen by the water tank. The blue drinking-water hose! Not the garden hose, or the burgers will taste like a paddling pool.' } },
+        ],
+      },
+      { type: 'pickup', text: { de: 'Hol den blauen Trinkwasserschlauch (hinter der Küche, beim Wassertank)', en: 'Get the blue drinking-water hose (behind the kitchen, by the water tank)' }, items: [{ item: 'burger_hose', at: 'water_tank_spot' }] },
+      {
+        type: 'work', text: { de: 'Schließ den Schlauch am Standrohr neben dem Burgerwagen an', en: 'Connect the hose to the standpipe next to the burger wagon' },
+        targets: ['burger_water'], workTime: 2, progress: 'burger_water', consumes: ['burger_hose'],
+        label: { de: 'Wasser anschließen', en: 'Connect the water' },
+        minigame: 'timing', minigameTitle: { de: 'Kupplung aufs Standrohr, genau einrasten!', en: 'Coupling onto the standpipe, click it in exactly!' }, minigameOpts: { speed: 1.4, zone: 0.2 },
+        minigameFail: { de: 'Daneben. Du bist jetzt nass. Robin lacht. Ausführlich.', en: 'Missed. You\'re wet now. Robin is laughing. At length.' },
+      },
+      {
+        type: 'talk', npc: 'robin', text: { de: 'Sag Robin, dass das Wasser läuft', en: 'Tell Robin the water is running' },
+        dialog: [
+          { who: 'robin', text: { de: 'Wasser läuft! Grill läuft! Und ich muss nicht mehr laufen. Drei Tage Cardio reichen fürs ganze Jahr.', en: 'Water\'s running! Grill\'s running! And I don\'t have to run any more. Three days of cardio will do for the whole year.' } },
+          { who: 'robin', text: { de: 'Hier, der erste Burger der Saison. Geht aufs Haus. Sag\'s keinem, sonst steht gleich die Chai-Crew hier. Die haben ja Zeit.', en: 'Here, the first burger of the season. On the house. Don\'t tell anyone or the chai crew will be queuing here. They\'ve got the time.' } },
+          { who: 'you', text: { de: '*beißt rein* …Okay. Das Suchen hat sich gelohnt.', en: '*takes a bite* …Okay. The search was worth it.' } },
+        ],
+      },
+    ],
+    reward: { karma: 25 },
+  },
+
   // ------------------------------------------------------------------ X1 — the special nut (night 1, Corni)
   {
     id: 'x1_nuss',

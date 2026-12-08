@@ -362,6 +362,10 @@ export class World {
     this.placeStructure('chai_lounge', 'chai_tent', 'chai_lounge', { animate: false, rotation: Math.atan2(ms.x - cl.x, ms.z - cl.z) });
     // decoration that is simply there: the bar tent and the little beer garden
     this.placeStructure('bar_tent', 'bar_tent', null, { animate: false, at: LANDMARKS.bar_tent, rotation: Math.PI - 0.1 });
+    // Robin's burger wagon: stands there under a tarp the whole time (he finds it on day 4, rb1_burger builds it up)
+    this.placeStructure('burger_wagon', 'burger_wagon', null, { animate: false, at: LANDMARKS.burger_wagon, rotation: Math.PI + 0.12 });
+    this.progressHandlers.burger = (done) => this.structures.burger_wagon?.api?.setBuild(done.length);
+    this.progressHandlers.burger_water = (done) => this.structures.burger_wagon?.api?.setWater(done.length > 0);
     this.kitchenZone = { x: LANDMARKS.kitchen.x, z: LANDMARKS.kitchen.z, r: k.zone?.r || 5.5 };
     this.buildStrawWalls();
     this.buildChillCorner();
@@ -703,7 +707,7 @@ export class World {
   /** Remove every built structure (new game). */
   clearStructures() {
     for (const [id, rec] of Object.entries(this.structures)) {
-      if (['mainstage', 'kitchen', 'firespace', 'narnia_floor', 'chai_lounge', 'bar_tent'].includes(id)) continue;
+      if (['mainstage', 'kitchen', 'firespace', 'narnia_floor', 'chai_lounge', 'bar_tent', 'burger_wagon'].includes(id)) continue;
       this.scene.remove(rec.object);
       this.cameraBlockers = this.cameraBlockers.filter((o) => o !== rec.object);
       this.colliders.removeTag(`struct_${id}`);

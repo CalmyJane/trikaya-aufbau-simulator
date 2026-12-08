@@ -6,7 +6,7 @@ Read this first in a new session (plus README.md for structure).
 - User writes in German; answer in German. "push it" / "publishen" = commit + `git push` to GitHub (main) → GitHub Actions builds and uploads via SFTP (repository secrets). Fallback from the PC: `npm run deploy:ftp` (SFTP to the user's united-domains webspace, folder `/main/trikaya-aufbau-simulator`, credentials in local `.env` – never read or print the password). Netlify (`npm run deploy`) only on explicit request – credits nearly used up. Public URL of the webspace folder: still unknown, ask the user.
 - Dev server port can differ (autoPort, another chat may use 5173): use the port preview_start reports.
 - Before every upload: full automated test in the browser preview (`?dev`):
-  `const T=(await import('/dev/harness.js')).install(game); game.newGame(); T.runJobs(0,30)` – poll `T.log` in short calls (tool timeout 45 s); all jobs must say `done=true`, no `FAIL`.
+  `const T=(await import('/dev/harness.js')).install(game); game.newGame(); T.runJobs(0,31)` – poll `T.log` in short calls (tool timeout 45 s); all jobs must say `done=true`, no `FAIL`.
 - New tracks in `music/`: `scripts/music.mjs` runs automatically before dev/build (converts to `public/music`, writes `src/data/tracks.json`, regenerates credits). Always credit artists; **Calmy Jane is never credited** (her logo is on loading screen + menu instead). `music/credits.json`: per artist `name`, `link` (profile URL, one link per artist in the credits), `hidden`; per file `tracks` overrides (`artists`, `title`, `ignore`). Artists are split on &/x/vs/feat/comma and also picked up from titles ("(X Remix)", "feat. X"); identical duplicate files without "Artist - " are skipped. Known links: Astralica, StillBendana, LuneCell, Mekkanikka, Omikron, Dark Jochen; Geist still unknown (search link).
 - Writing patches: use small Python scripts in the scratchpad (via Write tool) – heredocs mangle `\` and `'`. Escape `'` in JS strings as `\'`.
 
@@ -42,6 +42,8 @@ New step types: `park` (wheel loader precision parking through a cone lane, `src
 - Only one timed job at a time (`QuestSystem.timedBusy/isTimed`): other timed offers are hidden meanwhile, urgent favours not generated. Heavy material for the western stages lies at `gate_drop` (inside the east gate), not the parking. Krygo keeps asking for sauna bits (errand templates). Karma step (g1): need sinks if you lose karma, `pay` = what is actually taken.
 
 - Oct 2026: crew camp rebuilt after the aerial photos (`CrewBase.js`: cabins tight in the west, earth wall, hedge, Zdenko's hut, Thomas' (id `thompsen`) red wagon at the road, campfire). Minigames are skill-only (no text games); `trench` = cable trench (auger pulls by itself, you only steer) used by `c1_kabel` (Felix, day 2). Narnia has two missions (n2, n3). Leocitas lends his skateboard (`Skateboard` vehicle, `LeoSkate` rental – the board lies wherever he currently is).
+
+- Robin (id `robin`, black long ponytail, short black beard, teasing burger guy): days 1–3 he runs around the festival ground (`frantic` wander) looking for his burger wagon, which stands under a blue tarp at `LANDMARKS.burger_wagon` the whole time (`buildBurgerWagon`, Structures3.js). From day 4 (`homeAfter.day`) he stands there and gives `rb1_burger`: set up the wagon (`progress.burger`), fetch the hose, connect water (`progress.burger_water`).
 
 ## Open / ideas
 - Geist's profile link unknown (search link used) – ask the user.
